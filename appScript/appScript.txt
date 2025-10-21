@@ -1,0 +1,45 @@
+function getAllData() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getActiveSheet("testing_data_realtime");
+
+  // Firebase URL
+  var firebaseUrl = "https://hidroponik-f05fd-default-rtdb.firebaseio.com/";
+
+  // Mendapatkan data dari Firebase
+  var base = FirebaseApp.getDatabaseByUrl(firebaseUrl);
+  var dataSet = base.getData(); // Mengambil data dari Firebase
+
+  // Pastikan data tidak kosong
+  if (!dataSet) {
+    Logger.log("Data dari Firebase kosong atau tidak ditemukan.");
+    return;
+  }
+
+  // Cek apakah ada data kualitas air
+  if (dataSet.SensorData) {
+    var Data = dataSet.SensorData;
+
+    var newRow = [
+      new Date(),
+      Data.PPM  || 0,
+      Data.pH  || 0,
+      Data.suhuAir  || 0,
+      Data.statusP1  || "N/A",
+      Data.statusP2  || "N/A",
+      Data.Status  || "N/A",
+      Data.waktuP1  || 0,
+      Data.waktuP2  || 0,
+      Data.OutputKualitasAir  || 0,
+      Data.OutputPompa1Up  || 0,
+      Data.OutputPompa2Down  || 0
+    ];
+
+    // Menambahkan data ke baris terakhir
+    sheet.appendRow(newRow);
+
+
+    Logger.log("Data berhasil ditambahkan ke Google Sheets.");
+  } else {
+    Logger.log("Tidak ada data SensorData di Firebase.");
+  }
+}
