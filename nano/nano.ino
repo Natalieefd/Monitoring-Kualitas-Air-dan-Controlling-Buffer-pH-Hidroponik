@@ -215,11 +215,11 @@ void kirimData() {
                   ",KA:" + kualitasAir + 
                   ",P1:" + statusP1 + 
                   ",P2:" + statusP2 + 
-                  ",WP1:" + String(waktuP1 / 1000.0, 2) + 
-                  ",WP2:" + String(waktuP2 / 1000.0, 2) + 
+                  ",WP1:" + String(waktuP1) + 
+                  ",WP2:" + String(waktuP2) + 
                   ",OKA:" + String(kualitasOut) + 
                   ",OP1:" + String(upOut) + 
-                  ",OP2:" + String(downOut) + ";";
+                  ",OP2:" + String(downOut);
 
   nodeSerial.println(packet);
   Serial.println(">>> Kirim: " + packet);
@@ -256,7 +256,6 @@ float defuzzifikasiCentroid(float mu[], float domain[], int size) {
   return sumNum / sumDen;
 }
 
-// fuzzyLogic
 void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOutputRef, float& downOutputRef) {
   // Fuzzifikasi
   float pH_SA = FKtrapesium(varpH, 0.0, 0.0, 4.0, 5.0);

@@ -319,10 +319,10 @@ void firebase() {
       Firebase.RTDB.setString(&firebaseData, "/SensorData/statusP2", sensorData.statusP2);
       Serial.println("statusp2 updated");
 
-    Firebase.RTDB.setFloat(&firebaseData, "/SensorData/waktuP1", sensorData.waktuP1);
+    Firebase.RTDB.setFloat(&firebaseData, "/SensorData/waktuP1", (sensorData.waktuP1 / 1000.0, 2));
     Serial.println("waktup1 updated");
 
-    Firebase.RTDB.setFloat(&firebaseData, "/SensorData/waktuP2", sensorData.waktuP2);
+    Firebase.RTDB.setFloat(&firebaseData, "/SensorData/waktuP2", (sensorData.waktuP2 / 1000.0, 2));
     Serial.println("waktup2 updated");
 
     if (Firebase.RTDB.setFloat(&firebaseData, "/SensorData/OutputKualitasAir", sensorData.KualitasAirOut))
