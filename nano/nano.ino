@@ -48,6 +48,8 @@ unsigned long startPompa1 = 0;
 unsigned long startPompa2 = 0;
 unsigned long waktuP1 = 0;
 unsigned long waktuP2 = 0;
+float wP1 = 0.0;
+float wP2 = 0.0;
 
 // ===== FUZZY VARIABLE =====
 String kualitasAir = "----";
@@ -108,14 +110,14 @@ void bacaSensor() {
   float suhuBaca = suhuSensor.getTempCByIndex(0);
   if (suhuBaca == -127.0 || suhuBaca == DEVICE_DISCONNECTED_C) {
     Serial.println("⚠ Error: Sensor suhu gagal baca! Menggunakan suhu default 25°C");
-    suhuAir = 25.0;  // Gunakan nilai default netral untuk perhitungan TDS
+    suhuAir = 25.0;
   } else {
     suhuAir = suhuBaca;
   }
 
-  gravityTds.setTemperature(tdsTemp);  // set the temperature and execute temperature compensation
-  gravityTds.update();  //sample and calculate
-  tdsValue = gravityTds.getTdsValue();  // then get the value
+  gravityTds.setTemperature(tdsTemp);
+  gravityTds.update();
+  tdsValue = gravityTds.getTdsValue();
 
   if (tdsValue < 0) {
     Serial.println("⚠ WARNING: Pembacaan PPM tidak normal. Cek sensor atau kalibrasi.");
@@ -205,7 +207,7 @@ void bacaSensor() {
   Serial.print(" Waktu P1 > ");
   Serial.print(waktuP1);
   Serial.print(" Waktu P2 > ");
-  Serial.print(waktuP2);
+  Serial.println(waktuP2);
 }
 
 void kirimData() {
@@ -347,9 +349,11 @@ void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOu
   if (upOutputRef < 0.5 && downOutputRef < 0.5) {
     statusP1 = "OFF";
     waktuP1 = 0;
+    wP1 = 0.00;
     digitalWrite(RELAY_POMPA1, HIGH);
     statusP2 = "OFF";
     waktuP2 = 0;
+    wP2 = 0.00;
     digitalWrite(RELAY_POMPA2, HIGH);
     Serial.println("POMPA 1 MATI & POMPA 2 MATI");
   }
@@ -359,10 +363,12 @@ void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOu
   if (upOutputRef >= 0.5 && upOutputRef <= 1.5) {
     statusP1 = "ON";
     waktuP1 = 2000;
+    wP1 = 2.00;
     startPompa1 = now;
     digitalWrite(RELAY_POMPA1, LOW);
     statusP2 = "OFF";
     waktuP2 = 0;
+    wP2 = 0.00;
     digitalWrite(RELAY_POMPA2, HIGH);
     Serial.println("POMPA 1 NYALA 2 DETIK & POMPA 2 MATI");
 
@@ -371,10 +377,12 @@ void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOu
   } else if (upOutputRef >= 1.5) {
     statusP1 = "ON";
     waktuP1 = 5000;
+    wP1 = 5.00;
     startPompa1 = now;
     digitalWrite(RELAY_POMPA1, LOW);
     statusP2 = "OFF";
     waktuP2 = 0;
+    wP2 = 0.00;
     digitalWrite(RELAY_POMPA2, HIGH);
     Serial.println("POMPA 1 NYALA 5 DETIK & POMPA 2 MATI");
   }
@@ -384,10 +392,12 @@ void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOu
   if (downOutputRef >= 0.5 && downOutputRef < 1.5) {
     statusP2 = "ON";
     waktuP2 = 2000;
+    wP2 = 2.00;
     startPompa2 = now;
     digitalWrite(RELAY_POMPA2, LOW);
     statusP1 = "OFF";
     waktuP1 = 0;
+    wP1 = 0.00;
     digitalWrite(RELAY_POMPA1, HIGH);
     Serial.println("POMPA 1 MATI & POMPA 2 NYALA 2 DETIK");
 
@@ -396,10 +406,12 @@ void fuzzyLogic(float varpH, float varTDS, float& kualitasOutputRef, float& upOu
   } else if (downOutputRef >= 1.5) {
     statusP2 = "ON";
     waktuP2 = 5000;
+    wP2 = 5.00;
     startPompa2 = now;
     digitalWrite(RELAY_POMPA2, LOW);
     statusP1 = "OFF";
     waktuP1 = 0;
+    wP1 = 0.00;
     digitalWrite(RELAY_POMPA1, HIGH);
     Serial.println("POMPA 1 MATI & POMPA 2 NYALA 5 DETIK");
   }
